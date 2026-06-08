@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>אתגר 30 הימים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF8F0;
+    --warm-white: #FFFCF7;
+    --pink-light: #FFE8E8;
+    --pink-mid: #F9C5C5;
+    --pink-dark: #D4848A;
+    --pink-accent: #C96B72;
+    --green-light: #E8F5E9;
+    --green-accent: #5A9E6A;
+    --text-dark: #3A2E2E;
+    --text-mid: #7A6A6A;
+    --text-light: #B0A0A0;
+    --shadow: rgba(180,140,140,0.15);
+    --note-yellow: #FFF9C4;
+    --note-yellow-edge: #F5E87A;
+    --note-pink: #FCE4EC;
+    --note-pink-edge: #F48FB1;
+    --note-blue: #E3F2FD;
+    --note-blue-edge: #90CAF9;
+    --note-green: #F1F8E9;
+    --note-green-edge: #AED581;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== NAV ===== */
+  .nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: white;
+    border-top: 1px solid var(--pink-mid);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 12px 4px 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 11px;
+    color: var(--text-light);
+    transition: color 0.2s;
+  }
+  .nav-btn .nav-icon { font-size: 22px; }
+  .nav-btn.active { color: var(--pink-accent); }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding: 0 0 80px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ===== PAGE HEADERS ===== */
+  .page-header {
+    background: white;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--pink-light);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .page-title {
+    font-family: 'Amatic SC', cursive;
+    font-size: 32px;
+    color: var(--pink-accent);
+    text-align: center;
+  }
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text-mid);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* ===== PAGE 1: NOTES BOARD ===== */
+  .board {
+    padding: 20px 16px;
+    background: var(--cream);
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(249,197,197,0.2) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(255,249,196,0.3) 0%, transparent 40%);
+  }
+
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .sticky-note {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s ease;
+    box-shadow: 2px 3px 8px var(--shadow), inset 0 -2px 0 rgba(0,0,0,0.06);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sticky-note:active { transform: scale(0.95); }
+
+  .sticky-note.color-0 { background: var(--note-yellow); border-bottom: 3px solid var(--note-yellow-edge); }
+  .sticky-note.color-1 { background: var(--note-pink); border-bottom: 3px solid var(--note-pink-edge); }
+  .sticky-note.color-2 { background: var(--note-blue); border-bottom: 3px solid var(--note-blue-edge); }
+  .sticky-note.color-3 { background: var(--note-green); border-bottom: 3px solid var(--note-green-edge); }
+
+  .sticky-note::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 3px 3px 0 0;
+  }
+
+  .note-pin {
+    width: 10px; height: 10px;
+    background: radial-gradient(circle at 40% 40%, #ff6b6b, #c0392b);
+    border-radius: 50%;
+    position: absolute;
+    top: -5px; left: 50%; transform: translateX(-50%);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    z-index: 1;
+  }
+  .note-pin::after {
+    content: '';
+    position: absolute;
+    bottom: -6px; left: 50%;
+    transform: translateX(-50%);
+    width: 2px; height: 8px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 0 0 2px 2px;
+  }
+
+  .note-day {
+    font-family: 'Amatic SC', cursive;
+    font-size: 22px;
+    color: var(--text-dark);
+    line-height: 1;
+    margin-top: 4px;
+  }
+  .note-num {
+    font-family: 'Amatic SC', cursive;
+    font-size: 36px;
+    color: var(--text-dark);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .note-x {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Amatic SC', cursive;
+    font-size: 72px;
+    color: var(--pink-accent);
+    opacity: 0.85;
+    animation: stamp 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes stamp {
+    0% { transform: scale(2) rotate(-15deg); opacity: 0; }
+    100% { transform: scale(1) rotate(-5deg); opacity: 0.85; }
+  }
+
+  /* streak banner */
+  .streak-banner {
+    background: white;
+    border: 1px solid var(--pink-light);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 0 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .streak-num { font-family: 'Amatic SC', cursive; font-size: 36px; color: var(--pink-accent); }
+  .streak-label { font-size: 12px; color: var(--text-mid); }
+  .streak-progress { font-size: 12px; color: var(--text-mid); text-align: left; }
+  .streak-bar {
+    height: 6px;
+    background: var(--pink-light);
+    border-radius: 3px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .streak-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink-mid), var(--pink-accent));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* ===== PAGE 2: RULES ===== */
+  .rules-container { padding: 20px 16px; }
+
+  .rules-intro {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--pink-light);
+    text-align: center;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .rules-intro-title {
+    font-family: 'Amatic SC', cursive;
+    font-size: 28px;
+    color: var(--pink-accent);
+    margin-bottom: 8px;
+  }
+  .rules-intro-text {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+
+  .rule-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--pink-light);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+  .rule-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .rule-content { flex: 1; }
+  .rule-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .rule-desc {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.5;
+  }
+  .rule-badge {
+    display: inline-block;
+    background: var(--pink-light);
+    color: var(--pink-accent);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 6px;
+  }
+
+  /* ===== PAGE 3: DAILY TRACKER ===== */
+  .tracker-container { padding: 16px; }
+
+  .day-selector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--pink-light);
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+  .day-nav-btn {
+    width: 36px; height: 36px;
+    border: 1px solid var(--pink-light);
+    border-radius: 50%;
+    background: var(--pink-light);
+    color: var(--pink-accent);
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day-nav-btn:active { background: var(--pink-mid); }
+  .day-info { flex: 1; text-align: center; }
+  .day-info-num { font-family: 'Amatic SC', cursive; font-size: 28px; color: var(--pink-accent); }
+  .day-info-label { font-size: 12px; color: var(--text-mid); }
+
+  .section-title {
+    font-family: 'Amatic SC', cursive;
+    font-size: 24px;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    padding-right: 4px;
+  }
+
+  .task-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border: 1px solid var(--pink-light);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    box-shadow: 0 2px 6px var(--shadow);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .task-card.done { background: var(--green-light); border-color: #C8E6C9; }
+  .task-checkbox {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--pink-mid);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 14px;
+    color: white;
+  }
+  .task-card.done .task-checkbox {
+    background: var(--green-accent);
+    border-color: var(--green-accent);
+  }
+  .task-label { font-size: 15px; color: var(--text-dark); flex: 1; }
+  .task-card.done .task-label { color: var(--text-mid); text-decoration: line-through; }
+  .task-emoji { font-size: 20px; flex-shrink: 0; }
+
+  /* score display */
+  .day-score-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--pink-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+  .score-label { font-size: 13px; color: var(--text-mid); }
+  .score-num { font-family: 'Amatic SC', cursive; font-size: 32px; color: var(--pink-accent); }
+  .score-dots { display: flex; gap: 6px; }
+  .score-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--pink-light);
+    transition: background 0.3s;
+  }
+  .score-dot.filled { background: var(--pink-accent); }
+
+  /* nutrition section */
+  .meal-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border: 1px solid var(--pink-light);
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+  .meal-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .meal-emoji { font-size: 20px; }
+  .meal-name { font-size: 15px; font-weight: 500; color: var(--text-dark); }
+  .meal-input {
+    width: 100%;
+    border: 1px solid var(--pink-light);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    color: var(--text-dark);
+    background: var(--cream);
+    resize: none;
+    outline: none;
+    direction: rtl;
+  }
+  .meal-input:focus { border-color: var(--pink-mid); }
+  .meal-rating {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .meal-rating-label { font-size: 12px; color: var(--text-mid); }
+  .rating-stars { display: flex; gap: 4px; }
+  .star-btn {
+    font-size: 22px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 2px;
+    line-height: 1;
+    -webkit-tap-highlight-color: transparent;
+    filter: grayscale(1);
+    opacity: 0.4;
+    transition: all 0.15s;
+  }
+  .star-btn.active { filter: none; opacity: 1; }
+
+  /* water tracker */
+  .water-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border: 1px solid var(--pink-light);
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+  .water-glasses {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .glass-btn {
+    font-size: 26px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+    transition: transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    filter: grayscale(1);
+    opacity: 0.35;
+  }
+  .glass-btn.filled { filter: none; opacity: 1; }
+  .glass-btn:active { transform: scale(1.2); }
+  .water-info { font-size: 12px; color: var(--text-mid); margin-top: 6px; }
+
+  .save-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--pink-accent);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: background 0.2s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .save-btn:active { background: #b55860; transform: scale(0.98); }
+
+  /* ===== PAGE 4: CAMERA / GALLERY ===== */
+  .camera-container { padding: 16px; }
+
+  .camera-section {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--pink-light);
+    box-shadow: 0 2px 8px var(--shadow);
+    text-align: center;
+  }
+  .camera-day-label {
+    font-family: 'Amatic SC', cursive;
+    font-size: 24px;
+    color: var(--text-mid);
+    margin-bottom: 12px;
+  }
+  .preview-img {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .camera-placeholder {
+    width: 100%;
+    height: 180px;
+    background: var(--cream);
+    border: 2px dashed var(--pink-mid);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    color: var(--text-light);
+    font-size: 13px;
+    gap: 8px;
+  }
+  .camera-placeholder-icon { font-size: 40px; }
+
+  .camera-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--pink-accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .camera-btn:active { background: #b55860; }
+
+  input[type=file] { display: none; }
+  .delete-btn {
+    width: 100%;
+    padding: 11px;
+    background: white;
+    color: var(--pink-accent);
+    border: 1px solid var(--pink-mid);
+    border-radius: 12px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .delete-btn:active { background: var(--pink-light); }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .gallery-item {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    background: var(--pink-light);
+    border: 1px solid var(--pink-mid);
+  }
+  .gallery-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .gallery-day-tag {
+    position: absolute;
+    bottom: 4px; right: 4px;
+    background: rgba(0,0,0,0.55);
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  /* empty gallery */
+  .gallery-empty {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 13px;
+    padding: 30px 0;
+  }
+
+  /* ===== CONFETTI ===== */
+  .confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ===== LIGHTBOX ===== */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 70vh; border-radius: 12px; }
+  .lightbox-close {
+    position: absolute;
+    top: 16px; left: 16px;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lightbox-day {
+    color: white;
+    font-family: 'Amatic SC', cursive;
+    font-size: 24px;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- CONFETTI CANVAS -->
+<canvas class="confetti-canvas" id="confetti"></canvas>
+
+<!-- PAGE 1: BOARD -->
+<div class="page active" id="page1">
+  <div class="page-header">
+    <div class="page-title">✨ אתגר 30 הימים שלי</div>
+    <div class="page-subtitle">לחצי על פתקית יום שסיימת!</div>
+  </div>
+  <div style="height:16px"></div>
+  <div class="streak-banner" id="streakBanner">
+    <div>
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">ימים רצופים 🔥</div>
+    </div>
+    <div class="streak-progress">
+      <div id="progressText">0 מתוך 30 ימים</div>
+      <div class="streak-bar">
+        <div class="streak-fill" id="streakFill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="board">
+    <div class="board-grid" id="noteGrid"></div>
+  </div>
+</div>
+
+<!-- PAGE 2: RULES -->
+<div class="page" id="page2">
+  <div class="page-header">
+    <div class="page-title">📜 ספר החוקים</div>
+    <div class="page-subtitle">30 ימים של משמעת ואהבה עצמית</div>
+  </div>
+  <div class="rules-container">
+    <div class="rules-intro">
+      <div class="rules-intro-title">האתגר שלי 💪</div>
+      <div class="rules-intro-text">
+        30 יום של הרגלים טובים, לא של שלמות.<br>
+        אם החמצת יום — ממשיכים. החיים קורים!
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">🛼</div>
+      <div class="rule-content">
+        <div class="rule-title">אימון</div>
+        <div class="rule-desc">רולרבליידס פעמיים בשבוע (שעה ושעה וחצי בערך). בימים שאין רולרבליידס — הליכה של 30 דקות.</div>
+        <span class="rule-badge">תנועה כל יום</span>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">🥗</div>
+      <div class="rule-content">
+        <div class="rule-title">תזונה</div>
+        <div class="rule-desc">להפחית פחמימות וסוכרים, להרבות בירקות. לא דיאטה — רק מודעות ובחירות טובות יותר.</div>
+        <span class="rule-badge">ללא קיצוניות</span>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">💧</div>
+      <div class="rule-content">
+        <div class="rule-title">מים</div>
+        <div class="rule-desc">2 ליטר מים ביום. בבית ספר ובבית ביחד.</div>
+        <span class="rule-badge">8 כוסות</span>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">📚</div>
+      <div class="rule-content">
+        <div class="rule-title">קריאה</div>
+        <div class="rule-desc">10 עמודים ביום מכל ספר שאוהבת — לא חייב עיון.</div>
+        <span class="rule-badge">כל ספר</span>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">📸</div>
+      <div class="rule-content">
+        <div class="rule-title">תמונת התקדמות</div>
+        <div class="rule-desc">תמונה אחת ביום לראות את השינוי לאורך 30 יום.</div>
+        <span class="rule-badge">גלריה פנימית</span>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">🛏️</div>
+      <div class="rule-content">
+        <div class="rule-title">סדר חדר</div>
+        <div class="rule-desc">לסדר את החדר כל יום לפני השינה.</div>
+        <span class="rule-badge">רגע לפני שינה</span>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">✨</div>
+      <div class="rule-content">
+        <div class="rule-title">שגרת טיפוח</div>
+        <div class="rule-desc">שגרת טיפוח מלאה כל יום — להתייחס לעצמי.</div>
+        <span class="rule-badge">אהבה עצמית</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: TRACKER -->
+<div class="page" id="page3">
+  <div class="page-header">
+    <div class="page-title">📋 מעקב יומי</div>
+  </div>
+  <div class="tracker-container">
+    <!-- Day selector -->
+    <div class="day-selector">
+      <button class="day-nav-btn" id="prevDay">›</button>
+      <div class="day-info">
+        <div class="day-info-num" id="currentDayDisplay">יום 1</div>
+        <div class="day-info-label">לחצי ← → לעבור בין ימים</div>
+      </div>
+      <button class="day-nav-btn" id="nextDay">‹</button>
+    </div>
+
+    <!-- score -->
+    <div class="day-score-card" style="flex-direction:column;align-items:stretch;gap:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div class="score-label">משימות שהשגתי</div>
+          <div class="score-num" id="scoreNum">0/7</div>
+        </div>
+        <div class="score-dots" id="scoreDots"></div>
+      </div>
+      <div style="border-top:1px solid var(--pink-light);padding-top:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="score-label">ניקוד יומי</div>
+          <div style="font-size:11px;color:var(--text-light)">משימות 50% · מים 25% · תזונה 25%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="flex:1;height:12px;background:var(--pink-light);border-radius:6px;overflow:hidden">
+            <div id="scoreBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--pink-mid),var(--pink-accent));border-radius:6px;transition:width 0.6s ease"></div>
+          </div>
+          <div id="totalScore" style="font-family:'Amatic SC',cursive;font-size:36px;color:var(--pink-accent);min-width:52px;text-align:left">0</div>
+        </div>
+        <div id="scoreEmoji" style="font-size:13px;color:var(--text-mid);margin-top:6px;text-align:center"></div>
+      </div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="section-title">✅ משימות</div>
+
+    <div class="task-card" id="task-sport" onclick="toggleTask('sport')">
+      <div class="task-checkbox" id="cb-sport"></div>
+      <div class="task-label">אימון (רולרבליידס / הליכה 30 דק׳)</div>
+      <div class="task-emoji">🛼</div>
+    </div>
+    <div class="task-card" id="task-water" onclick="toggleTask('water')">
+      <div class="task-checkbox" id="cb-water"></div>
+      <div class="task-label">2 ליטר מים</div>
+      <div class="task-emoji">💧</div>
+    </div>
+    <div class="task-card" id="task-read" onclick="toggleTask('read')">
+      <div class="task-checkbox" id="cb-read"></div>
+      <div class="task-label">10 עמודים קריאה</div>
+      <div class="task-emoji">📚</div>
+    </div>
+    <div class="task-card" id="task-photo" onclick="toggleTask('photo')">
+      <div class="task-checkbox" id="cb-photo"></div>
+      <div class="task-label">תמונת התקדמות</div>
+      <div class="task-emoji">📸</div>
+    </div>
+    <div class="task-card" id="task-room" onclick="toggleTask('room')">
+      <div class="task-checkbox" id="cb-room"></div>
+      <div class="task-label">סידור חדר</div>
+      <div class="task-emoji">🛏️</div>
+    </div>
+    <div class="task-card" id="task-care" onclick="toggleTask('care')">
+      <div class="task-checkbox" id="cb-care"></div>
+      <div class="task-label">שגרת טיפוח</div>
+      <div class="task-emoji">✨</div>
+    </div>
+    <div class="task-card" id="task-food" onclick="toggleTask('food')">
+      <div class="task-checkbox" id="cb-food"></div>
+      <div class="task-label">תזונה מודעת</div>
+      <div class="task-emoji">🥗</div>
+    </div>
+
+    <!-- Water tracker -->
+    <div class="section-title" style="margin-top:16px">💧 כוסות מים</div>
+    <div class="water-card">
+      <div class="water-info">כל כוס = 250 מ"ל. לחצי על כוס למלא אותה!</div>
+      <div class="water-glasses" id="waterGlasses"></div>
+      <div class="water-info" id="waterAmount">0 מ"ל מתוך 2,000 מ"ל</div>
+    </div>
+
+    <!-- Nutrition -->
+    <div class="section-title" style="margin-top:16px">🥗 תזונה</div>
+
+    <div class="meal-card" id="meal-morning">
+      <div class="meal-header"><div class="meal-emoji">☀️</div><div class="meal-name">ארוחת בוקר</div></div>
+      <textarea class="meal-input" rows="2" placeholder="מה אכלת?" id="food-morning"></textarea>
+      <div class="meal-rating">
+        <div class="meal-rating-label">דירוג בריאות:</div>
+        <div class="rating-stars" data-meal="morning"></div>
+      </div>
+    </div>
+
+    <div class="meal-card" id="meal-noon">
+      <div class="meal-header"><div class="meal-emoji">🌤️</div><div class="meal-name">ארוחת צהריים</div></div>
+      <textarea class="meal-input" rows="2" placeholder="מה אכלת?" id="food-noon"></textarea>
+      <div class="meal-rating">
+        <div class="meal-rating-label">דירוג בריאות:</div>
+        <div class="rating-stars" data-meal="noon"></div>
+      </div>
+    </div>
+
+    <div class="meal-card" id="meal-evening">
+      <div class="meal-header"><div class="meal-emoji">🌙</div><div class="meal-name">ארוחת ערב</div></div>
+      <textarea class="meal-input" rows="2" placeholder="מה אכלת?" id="food-evening"></textarea>
+      <div class="meal-rating">
+        <div class="meal-rating-label">דירוג בריאות:</div>
+        <div class="rating-stars" data-meal="evening"></div>
+      </div>
+    </div>
+
+    <div class="meal-card" id="meal-snack">
+      <div class="meal-header"><div class="meal-emoji">🍎</div><div class="meal-name">נשנושים</div></div>
+      <textarea class="meal-input" rows="2" placeholder="נשנשת משהו?" id="food-snack"></textarea>
+      <div class="meal-rating">
+        <div class="meal-rating-label">דירוג בריאות:</div>
+        <div class="rating-stars" data-meal="snack"></div>
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveDay()">💾 שמור יום</button>
+  </div>
+</div>
+
+<!-- PAGE 4: CAMERA -->
+<div class="page" id="page4">
+  <div class="page-header">
+    <div class="page-title">📸 תמונות התקדמות</div>
+    <div class="page-subtitle">תמונה אחת ביום לראות את השינוי</div>
+  </div>
+  <div class="camera-container">
+    <div class="camera-section">
+      <div class="camera-day-label" id="cameraDayLabel">יום 1</div>
+      <img id="previewImg" class="preview-img" alt="תמונת היום">
+      <div class="camera-placeholder" id="cameraPlaceholder">
+        <div class="camera-placeholder-icon">📷</div>
+        <div>צלמי תמונה לגרסית יום זה</div>
+      </div>
+      <input type="file" accept="image/*" capture="user" id="cameraInput" onchange="handlePhoto(event)">
+      <button class="camera-btn" onclick="document.getElementById('cameraInput').click()">📷 צלמי תמונה</button>
+      <button class="delete-btn" id="deleteBtn" onclick="deletePhoto()" style="display:none">🗑️ מחק תמונה</button>
+    </div>
+
+    <div class="section-title">🖼️ הגלריה שלי</div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+    <div id="galleryEmpty" class="gallery-empty">עדיין אין תמונות — התחילי היום! 📸</div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" alt="">
+  <div class="lightbox-day" id="lightboxDay"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="goPage(1,this)">
+    <div class="nav-icon">📌</div>
+    <div>ימים</div>
+  </button>
+  <button class="nav-btn" onclick="goPage(2,this)">
+    <div class="nav-icon">📜</div>
+    <div>חוקים</div>
+  </button>
+  <button class="nav-btn" onclick="goPage(3,this)">
+    <div class="nav-icon">✅</div>
+    <div>מעקב</div>
+  </button>
+  <button class="nav-btn" onclick="goPage(4,this)">
+    <div class="nav-icon">📸</div>
+    <div>תמונות</div>
+  </button>
+</nav>
+
+<script>
+// ===== STATE =====
+let state = JSON.parse(localStorage.getItem('challenge30') || '{}');
+// state.notes[dayNum] = true/false
+// state.tracker[dayNum] = { tasks: {sport,water,...}, meals: {morning:{text,rating},...}, glasses: N }
+// state.photos[dayNum] = base64
+
+if (!state.notes) state.notes = {};
+if (!state.tracker) state.tracker = {};
+if (!state.photos) state.photos = {};
+
+let currentDay = 1;
+
+function save() {
+  localStorage.setItem('challenge30', JSON.stringify(state));
+}
+
+// ===== PAGE NAVIGATION =====
+function goPage(n, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+  btn.classList.add('active');
+  if (n === 3) loadDayTracker(currentDay);
+  if (n === 4) loadGallery();
+}
+
+// ===== PAGE 1: NOTES BOARD =====
+const colors = ['color-0','color-1','color-2','color-3'];
+
+function buildBoard() {
+  const grid = document.getElementById('noteGrid');
+  grid.innerHTML = '';
+  for (let i=1; i<=30; i++) {
+    const c = colors[(i-1) % colors.length];
+    const note = document.createElement('div');
+    note.className = 'sticky-note '+c;
+    note.id = 'note-'+i;
+    note.onclick = () => toggleNote(i);
+
+    const pin = document.createElement('div');
+    pin.className = 'note-pin';
+
+    const dayTxt = document.createElement('div');
+    dayTxt.className = 'note-day';
+    dayTxt.textContent = 'יום';
+
+    const num = document.createElement('div');
+    num.className = 'note-num';
+    num.textContent = i;
+
+    note.appendChild(pin);
+    note.appendChild(dayTxt);
+    note.appendChild(num);
+
+    if (state.notes[i]) {
+      const x = document.createElement('div');
+      x.className = 'note-x';
+      x.textContent = '✗';
+      note.appendChild(x);
+    }
+
+    grid.appendChild(note);
+  }
+  updateStreak();
+}
+
+function toggleNote(day) {
+  state.notes[day] = !state.notes[day];
+  save();
+  buildBoard();
+  if (state.notes[day]) launchConfetti();
+}
+
+function updateStreak() {
+  const done = Object.values(state.notes).filter(Boolean).length;
+  // streak = consecutive from day 1
+  let streak = 0;
+  for (let i=1; i<=30; i++) {
+    if (state.notes[i]) streak++; else break;
+  }
+  document.getElementById('streakNum').textContent = streak;
+  document.getElementById('progressText').textContent = done + ' מתוך 30 ימים';
+  document.getElementById('streakFill').style.width = (done/30*100) + '%';
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = [];
+  const colors2 = ['#F9C5C5','#FFE8E8','#FFF9C4','#E3F2FD','#F1F8E9','#C96B72','#5A9E6A'];
+  for (let i=0; i<120; i++) {
+    pieces.push({
+      x: Math.random()*canvas.width,
+      y: -10 - Math.random()*200,
+      w: 8+Math.random()*8,
+      h: 4+Math.random()*6,
+      color: colors2[Math.floor(Math.random()*colors2.length)],
+      r: Math.random()*Math.PI*2,
+      vx: (Math.random()-0.5)*4,
+      vy: 2+Math.random()*4,
+      vr: (Math.random()-0.5)*0.2,
+    });
+  }
+  let frame;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive = false;
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vy += 0.05;
+      if (p.y < canvas.height+20) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.r);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    if (alive) frame = requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  if (frame) cancelAnimationFrame(frame);
+  draw();
+}
+
+// ===== PAGE 3: TRACKER =====
+const taskKeys = ['sport','water','read','photo','room','care','food'];
+
+function initStars() {
+  ['morning','noon','evening','snack'].forEach(meal => {
+    const container = document.querySelector('.rating-stars[data-meal="'+meal+'"]');
+    container.innerHTML = '';
+    for (let s=1; s<=5; s++) {
+      const btn = document.createElement('button');
+      btn.className = 'star-btn';
+      btn.textContent = '⭐';
+      btn.dataset.val = s;
+      btn.dataset.meal = meal;
+      btn.onclick = () => setRating(meal, s);
+      container.appendChild(btn);
+    }
+  });
+}
+initStars();
+
+function initGlasses() {
+  const container = document.getElementById('waterGlasses');
+  container.innerHTML = '';
+  for (let g=1; g<=8; g++) {
+    const btn = document.createElement('button');
+    btn.className = 'glass-btn';
+    btn.textContent = '🥤';
+    btn.dataset.g = g;
+    btn.onclick = () => toggleGlass(g);
+    container.appendChild(btn);
+  }
+}
+initGlasses();
+
+function loadDayTracker(day) {
+  document.getElementById('currentDayDisplay').textContent = 'יום ' + day;
+  document.getElementById('cameraDayLabel').textContent = 'יום ' + day;
+
+  const d = state.tracker[day] || { tasks: {}, meals: {morning:{text:'',rating:0},noon:{text:'',rating:0},evening:{text:'',rating:0},snack:{text:'',rating:0}}, glasses: 0 };
+
+  // tasks
+  taskKeys.forEach(k => {
+    const done = d.tasks[k] || false;
+    document.getElementById('task-'+k).classList.toggle('done', done);
+    document.getElementById('cb-'+k).textContent = done ? '✓' : '';
+  });
+
+  // meals
+  ['morning','noon','evening','snack'].forEach(meal => {
+    const mdata = d.meals[meal] || {text:'',rating:0};
+    document.getElementById('food-'+meal).value = mdata.text || '';
+    setRatingDisplay(meal, mdata.rating || 0);
+  });
+
+  // glasses
+  const g = d.glasses || 0;
+  document.querySelectorAll('.glass-btn').forEach(btn => {
+    btn.classList.toggle('filled', parseInt(btn.dataset.g) <= g);
+  });
+  document.getElementById('waterAmount').textContent = (g*250).toLocaleString() + ' מ"ל מתוך 2,000 מ"ל';
+
+  updateScore(day);
+}
+
+function toggleTask(key) {
+  if (!state.tracker[currentDay]) initTrackerDay(currentDay);
+  state.tracker[currentDay].tasks[key] = !state.tracker[currentDay].tasks[key];
+  const done = state.tracker[currentDay].tasks[key];
+  document.getElementById('task-'+key).classList.toggle('done', done);
+  document.getElementById('cb-'+key).textContent = done ? '✓' : '';
+  save();
+  updateScore(currentDay);
+}
+
+function toggleGlass(g) {
+  if (!state.tracker[currentDay]) initTrackerDay(currentDay);
+  const current = state.tracker[currentDay].glasses || 0;
+  state.tracker[currentDay].glasses = current >= g ? g-1 : g;
+  const newG = state.tracker[currentDay].glasses;
+  document.querySelectorAll('.glass-btn').forEach(btn => {
+    btn.classList.toggle('filled', parseInt(btn.dataset.g) <= newG);
+  });
+  document.getElementById('waterAmount').textContent = (newG*250).toLocaleString() + ' מ"ל מתוך 2,000 מ"ל';
+  save();
+  updateScore(currentDay);
+}
+
+function setRating(meal, val) {
+  if (!state.tracker[currentDay]) initTrackerDay(currentDay);
+  if (!state.tracker[currentDay].meals[meal]) state.tracker[currentDay].meals[meal] = {text:'',rating:0};
+  state.tracker[currentDay].meals[meal].rating = val;
+  setRatingDisplay(meal, val);
+  save();
+  updateScore(currentDay);
+}
+
+function setRatingDisplay(meal, val) {
+  document.querySelectorAll('.star-btn[data-meal="'+meal+'"]').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.val) <= val);
+  });
+}
+
+function updateScore(day) {
+  const d = state.tracker[day] || {};
+  const done = taskKeys.filter(k => d.tasks && d.tasks[k]).length;
+  document.getElementById('scoreNum').textContent = done + '/7';
+  const dots = document.getElementById('scoreDots');
+  dots.innerHTML = '';
+  for (let i=0; i<7; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'score-dot' + (i < done ? ' filled' : '');
+    dots.appendChild(dot);
+  }
+
+  // tasks score: 50 points
+  const taskScore = Math.round((done / 7) * 50);
+
+  // water score: 25 points
+  const glasses = d.glasses || 0;
+  const waterScore = Math.round((glasses / 8) * 25);
+
+  // nutrition score: 25 points — average of rated meals
+  const meals = d.meals || {};
+  const mealKeys = ['morning','noon','evening','snack'];
+  const rated = mealKeys.map(m => (meals[m] && meals[m].rating && meals[m].rating > 0) ? meals[m].rating : null).filter(r => r !== null);
+  let nutritionScore = 0;
+  if (rated.length > 0) {
+    const avg = rated.reduce((a,b) => a+b, 0) / rated.length;
+    nutritionScore = Math.round((avg / 5) * 25);
+  }
+
+  const total = taskScore + waterScore + nutritionScore;
+  document.getElementById('totalScore').textContent = total;
+  document.getElementById('scoreBar').style.width = total + '%';
+
+  let emoji = '';
+  if (total >= 90) emoji = '🌟 מדהים! את על הגל!';
+  else if (total >= 75) emoji = '💪 כל הכבוד, יום מעולה!';
+  else if (total >= 50) emoji = '😊 יום טוב, ממשיכים!';
+  else if (total >= 25) emoji = '🌱 התחלה טובה, מחר עוד יותר!';
+  else if (total > 0) emoji = '💕 כל צעד קטן חשוב!';
+  else emoji = '';
+  document.getElementById('scoreEmoji').textContent = emoji;
+}
+
+function initTrackerDay(day) {
+  state.tracker[day] = {
+    tasks: {},
+    meals: { morning:{text:'',rating:0}, noon:{text:'',rating:0}, evening:{text:'',rating:0}, snack:{text:'',rating:0} },
+    glasses: 0
+  };
+}
+
+function saveDay() {
+  if (!state.tracker[currentDay]) initTrackerDay(currentDay);
+  ['morning','noon','evening','snack'].forEach(meal => {
+    if (!state.tracker[currentDay].meals[meal]) state.tracker[currentDay].meals[meal] = {text:'',rating:0};
+    state.tracker[currentDay].meals[meal].text = document.getElementById('food-'+meal).value;
+  });
+  save();
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = '✅ נשמר!';
+  btn.style.background = '#5A9E6A';
+  setTimeout(() => { btn.textContent = '💾 שמור יום'; btn.style.background = ''; }, 1800);
+}
+
+// day nav
+document.getElementById('prevDay').onclick = () => {
+  if (currentDay > 1) { currentDay--; loadDayTracker(currentDay); }
+};
+document.getElementById('nextDay').onclick = () => {
+  if (currentDay < 30) { currentDay++; loadDayTracker(currentDay); }
+};
+
+// ===== PAGE 4: CAMERA =====
+function handlePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const data = ev.target.result;
+    state.photos[currentDay] = data;
+    save();
+    showPreview(data);
+    loadGallery();
+  };
+  reader.readAsDataURL(file);
+}
+
+function showPreview(src) {
+  const img = document.getElementById('previewImg');
+  img.src = src;
+  img.style.display = 'block';
+  document.getElementById('cameraPlaceholder').style.display = 'none';
+  document.getElementById('deleteBtn').style.display = 'block';
+}
+
+function deletePhoto() {
+  if (!confirm('למחוק את התמונה של יום ' + currentDay + '?')) return;
+  delete state.photos[currentDay];
+  save();
+  document.getElementById('previewImg').style.display = 'none';
+  document.getElementById('cameraPlaceholder').style.display = 'flex';
+  document.getElementById('deleteBtn').style.display = 'none';
+  document.getElementById('cameraInput').value = '';
+  loadGallery();
+}
+
+
+
+
+
+
+
+function loadGallery() {
+  const grid = document.getElementById('galleryGrid');
+  const empty = document.getElementById('galleryEmpty');
+  const days = Object.keys(state.photos).filter(d => state.photos[d]);
+
+  // show current day preview
+  const curPhoto = state.photos[currentDay];
+  if (curPhoto) {
+    showPreview(curPhoto);
+  } else {
+    document.getElementById('previewImg').style.display = 'none';
+    document.getElementById('cameraPlaceholder').style.display = 'flex';
+  }
+
+  if (days.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  grid.innerHTML = '';
+  days.sort((a,b) => parseInt(a)-parseInt(b)).forEach(d => {
+    const item = document.createElement('div');
+    item.className = 'gallery-item';
+    item.onclick = () => openLightbox(d);
+    const img = document.createElement('img');
+    img.src = state.photos[d];
+    img.alt = 'יום '+d;
+    const tag = document.createElement('div');
+    tag.className = 'gallery-day-tag';
+    tag.textContent = 'יום '+d;
+    item.appendChild(img);
+    item.appendChild(tag);
+    grid.appendChild(item);
+  });
+}
+
+function openLightbox(day) {
+  document.getElementById('lightboxImg').src = state.photos[day];
+  document.getElementById('lightboxDay').textContent = 'יום '+day;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+// ===== INIT =====
+buildBoard();
+loadDayTracker(1);
+loadGallery();
+</script>
+</body>
+</html>
